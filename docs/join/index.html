@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נמות ולא נתגייז</title>
+<meta property="og:title" content="נמות ולא נתגייז 🏃">
+<meta property="og:description" content="הוזמנת למשחק! לחצו כדי לפתוח">
+<style>
+  :root { --bg: #14183a; --card: #232a5c; --text: #fff; --muted: #b9c0e8; --go: #2fb34a; --dl: #6741d9; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 20%, #2c3580, var(--bg)); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  .card { width: min(92vw, 380px); background: var(--card); border-radius: 22px; padding: 26px 20px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  p { color: var(--muted); margin: 8px 0 18px; line-height: 1.5; }
+  .code { font-size: 30px; font-weight: 800; letter-spacing: 3px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px; margin: 0 0 18px; direction: ltr; }
+  a.btn { display: block; padding: 15px; border-radius: 14px; color: #fff; text-decoration: none; font-size: 19px; font-weight: 700; margin-top: 10px; }
+  .open { background: var(--go); }
+  .dl { background: var(--dl); }
+  small { display: block; color: var(--muted); margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🏃 נמות ולא נתגייז</h1>
+  <p id="what">הוזמנת למשחק!</p>
+  <div class="code" id="code" hidden></div>
+  <a class="btn open" id="open" href="#">▶️ פתח במשחק</a>
+  <a class="btn dl" id="dl" href="https://github.com/eladsprung-cell/namut-velo-nitgayez-releases/releases">⬇️ אין לי את המשחק: הורדה</a>
+  <small>אחרי ההתקנה חזרו לקישור ולחצו "פתח במשחק".</small>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var f = (q.get('f') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12);
+  var g = (q.get('g') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12);
+  var c = (q.get('c') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  var what = document.getElementById('what'), code = document.getElementById('code');
+  var key = f ? 'f=' + f : g ? 'g=' + g : c ? 'c=' + c : '';
+  if (f) { what.textContent = 'חבר הזמין אותך למשחק! קוד החבר:'; code.textContent = f; code.hidden = false; }
+  else if (g) { what.textContent = 'הוזמנת לקבוצה במשחק! קוד הקבוצה:'; code.textContent = g; code.hidden = false; }
+  else if (c) { what.textContent = 'קיבלת אתגר! תרוץ על אותו מסלול ותנסה לעקוף את התוצאה.'; }
+  var dl = document.getElementById('dl');
+  var page = 'https://github.com/eladsprung-cell/namut-velo-nitgayez-releases/releases';
+  // the newest release that has the game's APK (music releases don't)
+  fetch('https://api.github.com/repos/eladsprung-cell/namut-velo-nitgayez-releases/releases?per_page=15')
+    .then(function (r) { return r.json(); })
+    .then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var a = (list[i].assets || []).filter(function (x) { return /\.apk$/.test(x.name); })[0];
+        if (a) { dl.href = a.browser_download_url; return; }
+      }
+    }).catch(function () { dl.href = page; });
+  // Android: open the app with an intent link (falls back to this page if the game isn't installed)
+  var intent = 'intent://join?' + key + '#Intent;scheme=nvln;package=com.namutvelonitgayez.game;S.browser_fallback_url=' + encodeURIComponent(location.href.split('#')[0] + '#noapp') + ';end';
+  var custom = 'nvln://join?' + key;
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var open = document.getElementById('open');
+  open.href = isAndroid ? intent : custom;
+  if (isAndroid && key && location.hash !== '#noapp') setTimeout(function () { location.href = intent; }, 300);
+})();
+</script>
+</body>
+</html>
