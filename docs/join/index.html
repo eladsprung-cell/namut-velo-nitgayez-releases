@@ -35,10 +35,12 @@
   var g = (q.get('g') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12);
   var c = (q.get('c') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   var what = document.getElementById('what'), code = document.getElementById('code');
-  var key = f ? 'f=' + f : g ? 'g=' + g : c ? 'c=' + c : '';
+  var l = (q.get('l') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8);
+  var key = f ? 'f=' + f : g ? 'g=' + g : c ? 'c=' + c : l ? 'l=' + l : '';
   if (f) { what.textContent = 'חבר הזמין אותך למשחק! קוד החבר:'; code.textContent = f; code.hidden = false; }
   else if (g) { what.textContent = 'הוזמנת לקבוצה במשחק! קוד הקבוצה:'; code.textContent = g; code.hidden = false; }
   else if (c) { what.textContent = 'קיבלת אתגר! תרוץ על אותו מסלול ותנסה לעקוף את התוצאה.'; }
+  else if (l) { what.textContent = 'חבר שלח לך שלב שהוא בנה! קוד השלב:'; code.textContent = l; code.hidden = false; }
   var dl = document.getElementById('dl');
   var page = 'https://github.com/eladsprung-cell/namut-velo-nitgayez-releases/releases';
   // the newest release that has the game's APK (music releases don't)
