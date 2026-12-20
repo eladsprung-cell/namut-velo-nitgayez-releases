@@ -33,3 +33,25 @@ for (const doc of pending.docs) {
   }
 }
 console.log(`push requests handled: ${pending.size}`);
+
+// Personal notifications: a friend reacted to my record (notify/{id}, written by the game) -> topic u_<uid>.
+const personal = await db.collection('notify').where('sent', '==', false).limit(100).get();
+for (const doc of personal.docs) {
+  const r = doc.data();
+  const to = String(r.to ?? '').replace(/[^A-Za-z0-9_-]/g, '');
+  try {
+    if (to && r.kind === 'reaction') {
+      const name = String(r.name ?? '').slice(0, 20) || '?';
+      await getMessaging().send({
+        topic: `u_${to}`,
+        notification: { title: `${String(r.e ?? '🔥')} ${name} הגיב לשיא שלך!`, body: 'פתחו את המשחק כדי לראות את הפעילות של החברים' },
+        data: { type: 'reaction', screen: 'friends' },
+        android: { priority: 'high', notification: { tag: `react-${to}` } },
+      });
+    }
+    await doc.ref.update({ sent: true });
+  } catch (e) {
+    await doc.ref.update({ sent: true, error: String(e.message ?? e).slice(0, 200) });
+  }
+}
+console.log(`personal notifications handled: ${personal.size}`);
